@@ -151,6 +151,7 @@ const LOCALES: &[(&str, &[&str], Option<&str>)] = &[
     ("bs", &["bs", "bs-BA", "bs-Latn-BA"], Some("Bosanski")),
     ("hi", &["hi", "hi-IN", "hi_IN.UTF-8", "hi-Deva-IN"], Some("हिन्दी")),
     ("ar", &["ar", "ar-MA", "ar_EG.UTF-8", "AR-sa", "ar-Arab-AE"], None),
+    ("he", &["he", "he-IL", "he_IL.UTF-8", "he-IL.UTF-8"], Some("עברית")),
 ];
 
 /// A system locale and a saved preference pick each language, and choosing one leaves the open
@@ -194,10 +195,8 @@ fn a_system_locale_and_a_saved_preference_pick_the_language_and_leave_the_docume
     assert_eq!(app.ui.language, AUTO);
     assert_eq!(lang_from_tag("bs-Cyrl-BA"), None, "Cyrillic Bosnian has no catalog: a script is never crossed");
     assert_eq!(lang_from_tag("sr-Latn-RS"), Some(lang("sr-latn")));
-    if let Some(ar) = Lang::from_code("ar") {
-        assert!(ar.rtl());
-        assert!(Lang::all().filter(|l| l.rtl()).eq([ar]), "Arabic is the only right-to-left language");
-    }
+    let rtl_languages: Vec<_> = Lang::all().filter(|l| l.rtl()).map(Lang::code).collect();
+    assert_eq!(rtl_languages, ["ar", "he"], "Arabic and Hebrew use the shared right-to-left shell");
 }
 
 /// The interface language names the language of new documents where WordCraft can proof it, and
@@ -443,6 +442,28 @@ fn arabic_lookups_keep_typing_order() {
     assert!(craft::i18n::Folder::new(current().code()).contains(t("Table of Contents"), "جدول المحتويات"));
     apply_language(Lang::EN);
     assert_eq!(location("Home › Font"), "Home › Font");
+}
+
+/// Hebrew uses the same logical catalog order and the shared RTL shell as Arabic.
+#[test]
+fn hebrew_lookups_keep_typing_order() {
+    let ctx = egui::Context::default();
+    let he = fixture_host(
+        &ctx,
+        "he",
+        concat!(
+            "\tHome\tבית\n",
+            "\tFont\tגופן\n",
+            "\tPage {page} of {pages}\tעמוד {page} מתוך {pages}\n",
+            "\tExported {path}\tהייצוא הסתיים: {path}\n",
+        ),
+    );
+    assert!(he.rtl());
+    assert_eq!(tr(he, "Home"), "בית");
+    assert_eq!(tr(he, "Font"), "גופן");
+    assert_eq!(fmt_plain(tr(he, "Page {page} of {pages}"), &[("page", "3"), ("pages", "9")]), "עמוד 3 מתוך 9");
+    assert_eq!(location("Home › Font"), "בית ‹ גופן");
+    apply_language(Lang::EN);
 }
 
 /// A path inside a sentence (the open failure on the status bar) is isolated in a right-to-left
