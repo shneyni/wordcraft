@@ -195,8 +195,10 @@ fn a_system_locale_and_a_saved_preference_pick_the_language_and_leave_the_docume
     assert_eq!(app.ui.language, AUTO);
     assert_eq!(lang_from_tag("bs-Cyrl-BA"), None, "Cyrillic Bosnian has no catalog: a script is never crossed");
     assert_eq!(lang_from_tag("sr-Latn-RS"), Some(lang("sr-latn")));
-    let rtl_languages: Vec<_> = Lang::all().filter(|l| l.rtl()).map(Lang::code).collect();
-    assert_eq!(rtl_languages, ["ar", "he"], "Arabic and Hebrew use the shared right-to-left shell");
+    assert!(
+        Lang::all().filter(|l| l.rtl()).map(Lang::code).eq(["ar", "he"]),
+        "Arabic and Hebrew use the shared right-to-left shell"
+    );
 }
 
 /// The interface language names the language of new documents where WordCraft can proof it, and
