@@ -1,4 +1,4 @@
-//! Mirrored window layout for a right-to-left interface language (Arabic).
+//! Mirrored window layout for right-to-left interface languages (Arabic and Hebrew).
 //!
 //! egui has no global direction, but `ui.horizontal` runs right to left wherever the enclosing
 //! layout prefers it (`Layout::prefer_right_to_left`): a right-to-left row, or a column whose
@@ -384,9 +384,11 @@ mod tests {
         apply_language(Lang::EN);
         let (label, field) = row_centres();
         assert!(label < field, "left to right: label {label}, field {field}");
-        apply_language(fixture_lang("ar", "\tHome\tالرئيسية\n"));
-        let (label, field) = row_centres();
+        for (code, source) in [("ar", "\tHome\tالرئيسية\n"), ("he", "\tHome\tבית\n")] {
+            apply_language(fixture_lang(code, source));
+            let (label, field) = row_centres();
+            assert!(label > field, "{code}: right to left: label {label}, field {field}");
+        }
         apply_language(Lang::EN);
-        assert!(label > field, "right to left: label {label}, field {field}");
     }
 }
